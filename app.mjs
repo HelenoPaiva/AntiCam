@@ -5,7 +5,19 @@ const defaults={strength:1,tile:50.8,contrast:43,fontSize:8,gap:.55,dpi:300,fill
 let pdfjs,doc=null,defaultText='',tile=null,filename='',downloadURL=null,busy=false,cancelled=false,ready=false,processor=null,jobId=0;
 const status=t=>$('status').textContent=t;
 const wait=()=>new Promise(resolve=>setTimeout(resolve,0));
-function processInWorker(canvas,geometry,graphics,corpus,s){return new Promise((resolve,reject)=>{const id=++jobId;const ctx=canvas.getContext('2d',{willReadFrequently:true});const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;const onMessage=({data:m})=>{if(m.id!==id)return;processor.removeEventListener('message',onMessage);processor.removeEventListener('error',onError);if(m.type==='error'){reject(Error(m.message));return;}ctx.putImageData(new ImageData(new Uint8ClampedArray(m.pixels),canvas.width,canvas.height),0,0);corpus.pos=m.corpusPos;resolve(m.stat);};const onError=e=>{processor.removeEventListener('message',onMessage);processor.removeEventListener('error',onError);reject(Error(e.message||'Falha no worker'));};processor.addEventListener('message',onMessage);processor.addEventListener('error',onError);processor.postMessage({type:'process',id,width:canvas.width,height:canvas.height,pixels:pixels.buffer,geometry,graphics,corpus:s.corpus,corpusPos:corpus.pos,settings:s,scale:s.dpi/72},[pixels.buffer]);});}
+async function processInWorker(canvas,geometry,graphics,corpus,s){
+ const bitmap=await createImageBitmap(canvas),id=++jobId;
+ return new Promise((resolve,reject)=>{
+  const cleanup=()=>{processor.removeEventListener('message',onMessage);processor.removeEventListener('error',onError);};
+  const onMessage=({data:m})=>{if(m.id!==id)return;cleanup();if(m.type==='error'){reject(Error(m.message));return;}
+   try{const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(m.bitmap,0,0);m.bitmap.close();corpus.pos=m.corpusPos;resolve(m.stat);}catch(e){m.bitmap?.close();reject(e);}
+  };
+  const onError=e=>{cleanup();reject(Error(e.message||'Falha no worker'));};
+  processor.addEventListener('message',onMessage);processor.addEventListener('error',onError);
+  try{processor.postMessage({type:'process',id,width:canvas.width,height:canvas.height,bitmap,geometry,graphics,corpus:s.corpus,corpusPos:corpus.pos,settings:s,scale:s.dpi/72},[bitmap]);}
+  catch(e){cleanup();bitmap.close();reject(e);}
+ });
+}
 function settings(){return {strength:+$('strength').value,tile:+$('tile').value,contrast:+$('contrast').value,fontSize:+$('fontSize').value,gap:+$('gap').value,dpi:+$('dpi').value,fill:$('fill').checked,protect:$('protect').checked,corpus:$('corpus').value};}
 function syncLabels(){const s=settings();for(const [key,value] of Object.entries({strength:s.strength.toFixed(1)+'×',tile:s.tile.toFixed(1)+' mm',contrast:s.contrast+'%',fontSize:s.fontSize.toFixed(1)+' pt',gap:s.gap.toFixed(2)+' pt'}))$(key+'Value').value=value.replace('.',',')}
 function restore(){for(const [k,v] of Object.entries(defaults)){if(typeof v==='boolean')$(k).checked=v;else $(k).value=v} $('corpus').value=defaultText;syncLabels()}
