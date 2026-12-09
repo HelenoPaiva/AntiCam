@@ -4,16 +4,6 @@
 
 Aplicativo web que recebe um PDF, aplica a matriz CMAT seletivamente sobre as regiões do texto original, preenche espaços livres com texto literário e exporta uma cópia rasterizada. É o port para navegador da lógica da v0.27. Não precisa de Python, servidor de aplicação, conta ou chave de API para o usuário final.
 
-## Publicar no GitHub (interface web)
-
-1. Crie um repositório público, por exemplo `AntiCam`. Inicialize o branch `main`.
-2. Extraia o ZIP e envie **o conteúdo da pasta** para a raiz do repositório, preservando subpastas. Use `Add file > Upload files`. Não envie o ZIP fechado. Confirme que `index.html`, `assets/`, `tools/`, `package.json` e os arquivos `.mjs` estão na raiz.
-3. Confira se `.github/workflows/pages.yml` está presente. Se a interface de upload não incluir pastas ocultas, use `Add file > Create new file` e informe o nome `.github/workflows/pages.yml`; cole o conteúdo do arquivo do pacote. Faça o mesmo com `.gitignore` se desejar.
-4. Em `Settings > Pages`, em **Build and deployment > Source**, selecione **GitHub Actions** (não `Deploy from a branch`).
-5. Na aba `Actions`, abra **Publicar AntiCam no GitHub Pages** e execute `Run workflow` se não tiver iniciado automaticamente. Autorize a execução, se solicitado.
-6. Após sucesso, o endereço aparecerá em `Settings > Pages` e no job `deploy`. Normalmente é `https://SEU-USUARIO.github.io/AntiCam/`.
-
-O workflow baixa a versão fixada de PDF.js e publica as bibliotecas junto ao site, **no mesmo domínio**. O ZIP não contém `node_modules` nem as bibliotecas baixadas. O arquivo `index.html` sozinho não funciona aberto via `file://`, e publicar somente o branch sem executar o build não disponibilizará PDF.js.
 
 ## Usar
 
