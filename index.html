@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="description" content="Conversor experimental de documentos para dificultar extração automatizada, com processamento local.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>AntiCam Paper</title><link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+<header><div><p class="eyebrow">ANTI<span>CAM</span> / PAPER</p><h1>Proteção experimental<br>de documentos.</h1><p class="lede">Adicione uma textura seletiva e um texto literário distrator ao seu PDF. O arquivo é processado no seu próprio navegador.</p></div><span class="version">v0.28 · experimental</span></header>
+<div class="layout"><section class="controls" aria-label="Configuração">
+<h2>01 <span>Documento</span></h2><label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf"><strong>Selecionar PDF</strong><small>ou arraste o arquivo aqui</small><span id="filename" class="file-name">Nenhum arquivo selecionado</span></label><p class="hint">PDFs com texto selecionável. Páginas digitalizadas e elementos gráficos complexos podem ser preservados sem tratamento.</p>
+<h2>02 <span>Máscara CMAT</span></h2>
+<div class="range"><label for="strength">Intensidade da matriz</label><output id="strengthValue"></output></div><input type="range" id="strength" min="0" max="4" step="0.1" value="1"><p class="hint">1× = amplitude original; 0× desativa a textura. Intensidades superiores são experimentais.</p>
+<div class="range"><label for="tile">Módulo da textura (mm)</label><output id="tileValue"></output></div><input type="range" id="tile" min="10" max="100" step="0.2" value="50.8">
+<h2>03 <span>Texto distrator</span></h2>
+<div class="range"><label for="contrast">Escurecimento</label><output id="contrastValue"></output></div><input type="range" id="contrast" min="5" max="100" value="43" step="1"><p class="hint">Quanto maior, mais escuro o texto literário (sobre fundo branco).</p>
+<div class="range"><label for="fontSize">Tamanho da fonte</label><output id="fontSizeValue"></output></div><input type="range" id="fontSize" min="4" max="14" step="0.5" value="8">
+<div class="range"><label for="gap">Margem da máscara</label><output id="gapValue"></output></div><input type="range" id="gap" min="0.2" max="2" step="0.05" value="0.55">
+<div class="range"><label for="corpus">Conteúdo do distrator</label><button class="text-button" id="resetCorpus" type="button">Restaurar Ilíada</button></div><textarea id="corpus" rows="6" spellcheck="false" placeholder="Texto literário personalizado"></textarea><p class="hint">Padrão: Ilíada, Canto I, tradução de Odorico Mendes (domínio público). O fluxo continua ao longo das páginas.</p>
+<label class="check"><input id="fill" type="checkbox" checked> Preencher também os espaços entre as linhas</label>
+<label class="check"><input id="protect" type="checkbox" checked> Preservar figuras e desenhos (modo conservador)</label>
+<label class="select-label" for="dpi">Resolução de saída</label><select id="dpi"><option value="150">150 DPI — testes rápidos</option><option value="300" selected>300 DPI — impressão</option><option value="450">450 DPI — maior definição</option><option value="600">600 DPI — maior consumo de memória</option></select>
+<button id="reset" type="button" class="secondary full">Restaurar parâmetros</button>
+</section><section class="preview" aria-label="Prévia e conversão"><div class="preview-head"><div><h2>04 <span>Prévia</span></h2><p id="docInfo" class="hint">Selecione um documento para começar.</p></div><label class="page-control">Página <input id="page" type="number" min="1" value="1" disabled></label></div>
+<div id="previewFrame" class="preview-frame"><canvas id="previewCanvas" hidden></canvas><div id="placeholder"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M13 3H42L56 17V77H13Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M42 3V17H56M21 30H48M21 38H48M21 46H44M21 54H48" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Prévia do documento</p><small>Ajuste os parâmetros e confira antes de exportar.</small></div></div>
+<div class="actions"><button id="previewBtn" class="secondary" disabled>Atualizar prévia</button><button id="convertBtn" class="primary" disabled>Gerar PDF protegido</button><button id="cancelBtn" class="secondary" hidden>Cancelar</button></div>
+<progress id="progress" max="100" value="0" hidden></progress><p id="status" role="status" aria-live="polite">Carregando componentes locais…</p><a id="download" class="primary download" hidden>Baixar PDF</a>
+<details><summary>Relatório de processamento</summary><pre id="report">Nenhuma conversão realizada.</pre></details><aside><strong>Protótipo de pesquisa.</strong> Não garante impedir fotografias, OCR, IA ou fraude. Verifique a legibilidade, a integridade de todas as páginas e a acessibilidade antes de qualquer uso real. A saída é rasterizada e perde a camada de texto, links e campos interativos.</aside>
+</section></div>
+<footer><span>Processamento no navegador · sem envio de documentos · sem conta</span><a href="https://doi.org/10.1016/j.asoc.2025.114353" target="_blank" rel="noopener noreferrer">Método CMAT</a></footer>
+</main><script type="module" src="app.mjs"></script></body></html>
